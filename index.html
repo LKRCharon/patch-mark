@@ -776,6 +776,7 @@ code {
         <span class="copy-state" aria-label="Copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg></span>
       </button>
     </div>
+    <p style="margin-top: 1rem; font-size: .875rem"><a style="text-decoration: underline" href="#bookmarklet">Try on your own preview without installing →</a></p>
   </div>
 </header>
 
@@ -1045,6 +1046,12 @@ code {
 <section class="install" id="install">
   <div class="wrap">
     <div class="install-copy">
+      <div id="bookmarklet" style="scroll-margin-top: 6rem; margin-bottom: 3rem">
+        <h2>Take the picker to your preview</h2>
+        <p>Use only on trusted previews you control. The bookmark runs code in the page and can read its content. A new picker stores notes in that origin’s local storage. Existing installations keep their own store.</p>
+        <p>Drag <a href="#bookmarklet" data-bookmark class="btn btn-ghost">patch-mark</a> to your bookmarks bar, then click it on your HTTP(S) preview. Or click the same button to try it here.</p>
+        <p>Select an element, add a note and copy the prompt. Reload to remove an injected picker. Saved notes remain. Restrictive site policies may block bookmarks or the pinned jsDelivr module. In that case use the HTML below.</p>
+      </div>
       <span class="eyebrow">Install</span>
       <h2>Two lines, any page</h2>
       <p>
@@ -1148,6 +1155,63 @@ code {
     }
   }, true);
   window.setTimeout(() => hint?.classList.add('is-hidden'), 20000);
+
+  // Keep this function self-contained. Its source becomes the bookmark URL.
+  function launchPatchMark() {
+    if (!/^https?:$/.test(location.protocol) || !document.body) {
+      alert('Open a trusted HTTP or HTTPS preview first.');
+      return;
+    }
+    const tag = 'patch-mark';
+    const key = Symbol.for('patch-mark.bookmark.loading');
+    if (window[key]) return;
+
+    function openPicker() {
+      const current = document.querySelector(tag);
+      if (current) {
+        if (typeof current.open === 'function') current.open();
+        else alert('This page already includes patch-mark. Wait for it to load or use its launcher.');
+        return;
+      }
+      const tool = document.createElement(tag);
+      if (typeof tool.open !== 'function') {
+        alert('Picker unavailable. Use the two-line HTML install instead.');
+        return;
+      }
+      tool.setAttribute('visible', '');
+      document.body.append(tool);
+      tool.open();
+    }
+
+    if (customElements.get(tag) || document.querySelector(tag)) {
+      openPicker();
+      return;
+    }
+    const script = document.createElement('script');
+    script.type = 'module';
+    script.referrerPolicy = 'no-referrer';
+    function finish(loaded) {
+      delete window[key];
+      script.remove();
+      if (loaded) openPicker();
+      else alert('Could not load patch-mark. Check your connection or site policy, or use the HTML install.');
+    }
+    script.onload = () => finish(true);
+    script.onerror = () => finish(false);
+    window[key] = true;
+    try {
+      script.src = 'https://cdn.jsdelivr.net/gh/LKRCharon/patch-mark@5e12989758dc61366a41341243e0d734e50daafc/dist/patch-mark.js';
+      document.head.append(script);
+    } catch {
+      finish(false);
+    }
+  }
+  const bookmark = document.querySelector('[data-bookmark]');
+  bookmark.href = 'javascript:' + encodeURIComponent('(' + launchPatchMark.toString() + ')()');
+  bookmark.addEventListener('click', event => {
+    event.preventDefault();
+    launchPatchMark();
+  });
 
   // Copy the install command.
   const copyBtn = document.querySelector('[data-copy-install]');
