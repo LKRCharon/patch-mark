@@ -17,6 +17,12 @@ UI feedback for AI coding agents. Point at an element on a preview page, write a
 
 This is not an annotation library for human review — it's specifically the **feedback channel between a human and an AI coding agent**.
 
+## Try it without editing your app
+
+On desktop, drag the [demo page’s patch-mark button](https://lkrcharon.github.io/patch-mark/#bookmarklet) from the bookmarklet section to your bookmarks bar. Open a trusted HTTP(S) preview you control, click the bookmark, select an element and copy the feedback for your agent.
+
+The bookmark runs code with access to the page. It reuses an existing picker and its configured store, or loads a commit-pinned module from jsDelivr and uses local storage on the preview origin. Reloading removes the injected UI but keeps saved notes. If your browser or content security policy blocks the bookmark, use the HTML setup below.
+
 ## Quick start
 
 ```html
