@@ -41,25 +41,44 @@ For one-off tweaks, set the variables inline or from your own stylesheet:
 <patch-mark style="--pm-accent: #0a84ff"></patch-mark>
 ```
 
-::: warning Keep the soft accent translucent
-`--pm-accent-soft` is painted over the target while picking. Replacing its
-default translucent value with a solid color such as `#dfe4ff` can hide the
-element and look like a z-index bug. Keep an alpha channel, or make it fully
-transparent when you only want the outline:
+## Picker fill
+
+The picker mixes its accent with transparent at 12% for both hover and
+selection. A solid button background in `--pm-accent-soft` or `theme.accentSoft`
+only affects controls. Browsers without `color-mix()` show the outline alone.
+
+Use `--pm-highlight-color` or `theme.highlightColor` to choose the fill color.
+PatchMark applies the tint even when this color is opaque. If you previously
+used `accentSoft: 'transparent'` for an outline, move that setting here.
 
 ```js
-tool.theme = { accentSoft: 'transparent' };
+tool.theme = { accentSoft: '#dfe4ff', highlightColor: 'transparent' };
 ```
 
-The component's high stacking level is intentional so the picker stays above
-the host page; lowering its z-index is not the fix for an opaque custom fill.
-:::
+## Isolate the palette
+
+Add `isolate-theme` to use a built-in palette inside the shadow tree.
+This ignores color overrides on the host, including inline styles,
+`!important` rules and `tool.theme`. Unknown presets fall back to blue.
+Remove the attribute to restore the current overrides.
+
+```html
+<patch-mark visible theme="emerald" isolate-theme></patch-mark>
+```
+
+Use `tool.isolateTheme = true` in JavaScript or
+`<PatchMark themeName="emerald" isolateTheme />` in React. This isolates
+palette values only. The page still controls the host element's visibility,
+layout and opacity, and scripts with access to the shadow root can edit it.
+
+## Color reference
 
 | Variable | Default | Controls |
 | --- | --- | --- |
 | `--pm-accent` | <span class="pm-swatch" style="background:#0058d0"></span> `#0058d0` | launcher, selection highlight, primary buttons |
 | `--pm-accent-dark` | <span class="pm-swatch" style="background:#003f99"></span> `#003f99` | launcher gradient end, hover/active states |
-| `--pm-accent-soft` | <span class="pm-swatch" style="background:rgba(0, 88, 208, 0.12)"></span> `rgba(0, 88, 208, 0.12)` | selection fill, tinted chip backgrounds |
+| `--pm-accent-soft` | <span class="pm-swatch" style="background:rgba(0, 88, 208, 0.12)"></span> `rgba(0, 88, 208, 0.12)` | control backgrounds and focus rings |
+| `--pm-highlight-color` | `var(--pm-accent)` | hover and selection fill before tinting |
 | `--pm-surface-muted` | <span class="pm-swatch" style="background:#eaf2ff"></span> `#eaf2ff` | subtle hover surface, hint bars |
 | `--pm-line` / `--pm-line-strong` | <span class="pm-swatch" style="background:rgba(0, 54, 128, 0.14)"></span><span class="pm-swatch" style="background:rgba(0, 54, 128, 0.24)"></span> `rgba(0, 54, 128, 0.14 / 0.24)` | hairlines and borders |
 | `--pm-panel-solid` | <span class="pm-swatch" style="background:#ffffff"></span> `#ffffff` | panel background |

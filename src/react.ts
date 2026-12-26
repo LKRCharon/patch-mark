@@ -12,6 +12,8 @@ export interface PatchMarkProps {
   theme?: AnnotationTheme;
   /** Preset theme name, reset to blue when omitted. */
   themeName?: string;
+  /** Use only the built-in palette, ignoring host CSS and theme overrides. */
+  isolateTheme?: boolean;
   /** Stable annotation page key; defaults to pathname + query + hash. */
   pageKey?: string | null;
   /** Whether the launcher is shown. Defaults to true in the React wrapper. */
@@ -44,7 +46,7 @@ function assignRef(
  * prop restores the documented default instead of retaining stale UI state.
  */
 export const PatchMark = forwardRef<PatchMarkElement, PatchMarkProps>(function PatchMark(
-  { store, labels, theme, themeName, pageKey, visible = true, onError, requireAuth = false, position },
+  { store, labels, theme, themeName, isolateTheme = false, pageKey, visible = true, onError, requireAuth = false, position },
   forwardedRef,
 ) {
   const ref = useRef<PatchMarkElement | null>(null);
@@ -65,6 +67,7 @@ export const PatchMark = forwardRef<PatchMarkElement, PatchMarkProps>(function P
         defaultStoreRef.current ??= module.createLocalStorageStore();
         el.store = store ?? defaultStoreRef.current;
         el.labels = { ...module.defaultLabels, ...labels };
+        el.isolateTheme = isolateTheme;
         el.theme = theme ?? {};
         el.themeName = themeName ?? 'blue';
         el.pageKey = pageKey ?? null;
@@ -80,7 +83,7 @@ export const PatchMark = forwardRef<PatchMarkElement, PatchMarkProps>(function P
     return () => {
       cancelled = true;
     };
-  }, [store, labels, theme, themeName, pageKey, visible, onError, requireAuth, position]);
+  }, [store, labels, theme, themeName, isolateTheme, pageKey, visible, onError, requireAuth, position]);
 
   useEffect(() => () => assignRef(forwardedRefRef.current, null), []);
 
@@ -100,6 +103,7 @@ declare module 'react' {
         visible?: boolean | '';
         /** Preset theme name, or a custom preset defined via host CSS. */
         theme?: string;
+        'isolate-theme'?: boolean | '';
         /** One-off accent color override. */
         accent?: string;
       };

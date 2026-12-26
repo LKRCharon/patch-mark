@@ -24,7 +24,7 @@ Gate it by environment where you render it, and production stays clean:
 {process.env.NODE_ENV !== 'production' && <PatchMarkClient />}
 ```
 
-Every element property is available as a prop — `store`, `labels`, `theme`, `themeName`, `visible`, `onError`, and `requireAuth`.
+Every element property is available as a prop — `store`, `labels`, `theme`, `themeName`, `isolateTheme`, `visible`, `onError`, and `requireAuth`.
 
 Importing `patch-mark/react` (once, anywhere) also types the raw element for JSX, so `<patch-mark visible theme="emerald" />` compiles with the `visible`, `theme`, and `accent` attributes.
 

@@ -8,6 +8,7 @@
 | `pageKey` | `string \| null` | pathname + query + hash | Stable page identity. Back/forward and hash navigation reload automatically; set it from a pushState router on route changes |
 | `themeName` | `string` | `'blue'` | Preset theme name (attribute: `theme`) |
 | `theme` | `AnnotationTheme` | `{}` | Fine-grained accent overrides, applied on top of the preset |
+| `isolateTheme` | `boolean` | `false` | Use the built-in palette and ignore host color overrides (attribute `isolate-theme`) |
 | `visible` | `boolean` | `false` | Whether the launcher is shown on the page (attribute: `visible`) |
 | `requireAuth` | `boolean` | `false` | Require a server-validated token session (attribute: `require-auth`) |
 | `position` | `string` | `'right-center'` | Dock position of the launcher/panel: right-center / right-top / right-bottom / left-center / left-top / left-bottom (attribute: `position`) |

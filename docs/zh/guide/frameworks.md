@@ -24,7 +24,7 @@ export default function PatchMarkClient() {
 {process.env.NODE_ENV !== 'production' && <PatchMarkClient />}
 ```
 
-每个元素属性都可作为 prop——`store`、`labels`、`theme`、`themeName`、`visible`、`onError`、`requireAuth`。
+每个元素属性都可作为 prop——`store`、`labels`、`theme`、`themeName`、`isolateTheme`、`visible`、`onError`、`requireAuth`。
 
 import `patch-mark/react`（任意位置一次）还会为原生标签声明 JSX 类型，所以 `<patch-mark visible theme="emerald" />` 能编译，含 `visible`、`theme`、`accent` 属性。
 

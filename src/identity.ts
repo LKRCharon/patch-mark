@@ -12,6 +12,7 @@ export const PICKER_ACTIVE_CLASS = 'pm-picker-active';
 export const STORAGE_KEY_DEFAULT = 'patch-mark:annotations';
 export const VISIBLE_ATTR = 'visible';
 export const THEME_ATTR = 'theme';
+export const ISOLATE_THEME_ATTR = 'isolate-theme';
 export const REQUIRE_AUTH_ATTR = 'require-auth';
 /** Dock position of the launcher/panel: right-center (default) | right-top | right-bottom | left-center | left-top | left-bottom. */
 export const POSITION_ATTR = 'position';

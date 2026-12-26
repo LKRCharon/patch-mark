@@ -1,0 +1,82 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>PatchMark palette regression</title>
+<style>
+  :root { --button-bg: #dfe4ff; }
+  patch-mark { --pm-accent-soft: var(--button-bg); }
+  patch-mark.hostile {
+    --pm-panel-solid: black !important;
+    --pm-accent: lime !important;
+    --pm-accent-soft: red !important;
+    --pm-highlight-color: magenta !important;
+    color-scheme: dark !important;
+  }
+  button { margin: 32px; padding: 20px; background: var(--button-bg); }
+</style>
+<button>Read this text through the highlight</button>
+<pre id="results">Running…</pre>
+<patch-mark visible></patch-mark>
+<script type="module">
+  import '/dist/patch-mark.js';
+
+  const tool = document.querySelector('patch-mark');
+  const target = document.querySelector('button');
+  const results = document.querySelector('#results');
+  const { x, y } = target.getBoundingClientRect();
+  const point = { clientX: x + 12, clientY: y + 12, bubbles: true, cancelable: true };
+  const style = selector => getComputedStyle(tool.shadowRoot.querySelector(selector));
+  const ctx = document.createElement('canvas').getContext('2d');
+  function pixel(color) {
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillStyle = color;
+    ctx.fillRect(0, 0, 1, 1);
+    return ctx.getImageData(0, 0, 1, 1).data;
+  }
+  const checks = [];
+  function check(condition, name) {
+    checks.push((condition ? 'PASS ' : 'FAIL ') + name);
+    results.textContent = checks.join('\n');
+  }
+  const supportsMix = CSS.supports('color', 'color-mix(in srgb, red 12%, transparent)');
+  function hasTint(color) {
+    const fill = pixel(style('.pm-highlight').backgroundColor);
+    if (!supportsMix || color === 'transparent') return fill[3] === 0;
+    // Allow rounding when converting premultiplied channels back to RGB.
+    const expected = pixel(color);
+    return Math.abs(fill[3] - 31) <= 1 &&
+      fill.slice(0, 3).every((channel, i) => Math.abs(channel - expected[i]) <= 5);
+  }
+  try {
+    tool.open();
+    target.dispatchEvent(new MouseEvent('mousemove', point));
+    check(hasTint('#0058d0'), 'opaque CSS control color leaves hover readable');
+    check(style('.pm-panel-tabs .is-active').backgroundColor === 'rgb(223, 228, 255)', 'controls keep their fill');
+    tool.theme = { accentSoft: 'black', highlightColor: 'red' };
+    target.dispatchEvent(new MouseEvent('click', point));
+    check(!!tool.shadowRoot.querySelector('.pm-highlight.is-selected') && hasTint('red'), 'solid JS colors leave selection readable');
+    tool.theme = { highlightColor: 'transparent' };
+    check(hasTint('transparent'), 'outline only');
+    tool.theme = { accent: 'orange' };
+    check(hasTint('orange'), 'removing highlightColor restores tint');
+
+    tool.classList.add('hostile');
+    tool.isolateTheme = true;
+    const presets = { blue: '#0058d0', violet: '#7c3aed', emerald: '#059669', orange: '#ea580c', rose: '#e11d48' };
+    for (const [name, color] of Object.entries(presets)) {
+      tool.themeName = name;
+      const frame = style('.pm-highlight');
+      check(frame.borderColor === 'rgb(' + pixel(color).slice(0, 3).join(', ') + ')' &&
+        hasTint(color) && style('.pm-panel').getPropertyValue('--pm-panel-solid').trim() === '#ffffff' &&
+        style('.pm-launcher').getPropertyValue('--pm-accent').trim() === color, name + ' isolated across all surfaces');
+    }
+    tool.themeName = 'custom';
+    check(hasTint('#0058d0'), 'unknown preset falls back to blue');
+    tool.isolateTheme = false;
+    check(style('.pm-highlight').borderColor === 'rgb(0, 255, 0)' && hasTint('magenta'), 'host overrides resume with safe alpha');
+  } catch (error) {
+    check(false, error.message);
+  } finally {
+    tool.close();
+    document.title = checks.some(line => line.startsWith('FAIL')) ? 'FAIL' : 'PASS';
+  }
+</script>

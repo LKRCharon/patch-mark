@@ -41,24 +41,42 @@ patch-mark[theme="brand"] {
 <patch-mark style="--pm-accent: #0a84ff"></patch-mark>
 ```
 
-::: warning 淡色强调必须保持半透明
-选取元素时，`--pm-accent-soft` 会覆盖在目标区域上。如果把默认半透明值
-改成 `#dfe4ff` 这类实色，目标就会被遮住，看起来很像 z-index 错误。
-请保留 alpha 通道；如果只想显示轮廓，可以直接设为透明：
+## 选框填充
+
+悬停和选中时，选框默认将强调色与透明色混合，强调色占 12%。
+`--pm-accent-soft` 或 `theme.accentSoft` 只用于控件，传入实色也不会遮住目标。
+不支持 `color-mix()` 的浏览器只显示轮廓。
+
+可用 `--pm-highlight-color` 或 `theme.highlightColor` 单独指定填充颜色。
+即使传入实色，组件仍会限制填充透明度。旧版使用 `accentSoft: 'transparent'`
+只显示轮廓的项目，请将该设置移到 `highlightColor`。
 
 ```js
-tool.theme = { accentSoft: 'transparent' };
+tool.theme = { accentSoft: '#dfe4ff', highlightColor: 'transparent' };
 ```
 
-组件使用较高层级是为了让选取器稳定显示在宿主页之上。自定义填充不透明时，
-正确修法是恢复半透明或透明色，而不是降低 z-index。
-:::
+## 隔离配色
+
+添加 `isolate-theme` 后，组件在 Shadow DOM 内使用内置预设。
+宿主元素上的颜色覆盖会被忽略，包括内联样式、`!important` 规则及
+`tool.theme`。未知主题名回退到蓝色。移除属性后，当前的自定义配色重新生效。
+
+```html
+<patch-mark visible theme="emerald" isolate-theme></patch-mark>
+```
+
+JavaScript 可设置 `tool.isolateTheme = true`，React 可用
+`<PatchMark themeName="emerald" isolateTheme />`。该选项仅隔离配色。
+页面仍能控制宿主元素的显示、布局和整体透明度，能访问 Shadow Root 的脚本也可以修改内部样式。
+
+## 配色参考
 
 | 变量 | 默认 | 控制 |
 | --- | --- | --- |
 | `--pm-accent` | <span class="pm-swatch" style="background:#0058d0"></span> `#0058d0` | 启动按钮、选中高亮、主按钮 |
 | `--pm-accent-dark` | <span class="pm-swatch" style="background:#003f99"></span> `#003f99` | 启动按钮渐变终点、hover/active 态 |
-| `--pm-accent-soft` | <span class="pm-swatch" style="background:rgba(0, 88, 208, 0.12)"></span> `rgba(0, 88, 208, 0.12)` | 选中填充、淡色 chip 底 |
+| `--pm-accent-soft` | <span class="pm-swatch" style="background:rgba(0, 88, 208, 0.12)"></span> `rgba(0, 88, 208, 0.12)` | 控件背景、焦点环 |
+| `--pm-highlight-color` | `var(--pm-accent)` | 悬停与选中时的填充基色 |
 | `--pm-surface-muted` | <span class="pm-swatch" style="background:#eaf2ff"></span> `#eaf2ff` | 微妙 hover 面、提示条 |
 | `--pm-line` / `--pm-line-strong` | <span class="pm-swatch" style="background:rgba(0, 54, 128, 0.14)"></span><span class="pm-swatch" style="background:rgba(0, 54, 128, 0.24)"></span> `rgba(0, 54, 128, 0.14 / 0.24)` | 细线和边框 |
 | `--pm-panel-solid` | <span class="pm-swatch" style="background:#ffffff"></span> `#ffffff` | 面板背景 |

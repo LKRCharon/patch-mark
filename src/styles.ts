@@ -1,4 +1,4 @@
-import { CLASS_PREFIX, CSS_VAR_PREFIX } from './identity.js';
+import { CLASS_PREFIX, CSS_VAR_PREFIX, ISOLATE_THEME_ATTR } from './identity.js';
 
 /**
  * Global styles injected into document.head (for picker cursor on the whole page).
@@ -35,6 +35,10 @@ function buildGlobalStyles(prefix: string): string {
  */
 function buildShadowStyles(prefix: string): string {
   const cv = CSS_VAR_PREFIX;
+  // Declaring colors on shadow children beats inherited values even when
+  // the document uses !important on the host. Share the preset definitions.
+  const palette = (selector = '') =>
+    `${selector ? `:host(${selector})` : ':host'}, :host([${ISOLATE_THEME_ATTR}]${selector}) > *`;
   return `
 :host {
   all: initial;
@@ -51,7 +55,15 @@ function buildShadowStyles(prefix: string): string {
   font-size: 16px;
   line-height: 1.5;
   color: #0b1220;
+  ${cv}-font-mono: "IBM Plex Mono", "SFMono-Regular", "Consolas", monospace;
+}
 
+:host([${ISOLATE_THEME_ATTR}]) > * {
+  color-scheme: light;
+  ${cv}-highlight-color: initial;
+}
+
+${palette()} {
   ${cv}-accent: #0058d0;
   ${cv}-accent-dark: #003f99;
   ${cv}-accent-soft: rgba(0, 88, 208, 0.12);
@@ -63,10 +75,11 @@ function buildShadowStyles(prefix: string): string {
   ${cv}-panel-solid: #ffffff;
   ${cv}-surface-muted: #eaf2ff;
   ${cv}-on-accent: #ffffff;
-  ${cv}-font-mono: "IBM Plex Mono", "SFMono-Regular", "Consolas", monospace;
   ${cv}-error: #b42318;
   ${cv}-success: #087f5b;
+}
 
+:host {
   /* Motion scale. Durations are a three-step rhythm rather than ad-hoc
      values; the curves are strong-decelerate (fast start, long settle),
      with one overshoot curve reserved for things that "land". */
@@ -90,8 +103,8 @@ function buildShadowStyles(prefix: string): string {
    Selected with the theme attribute: <patch-mark theme="violet">.
    Each preset retunes the accent ramp plus the tinted neutrals
    (surface-muted, lines) so the UI blends with the host site's brand.
-   Any value can still be overridden per-var from light-DOM CSS. */
-:host([theme="violet"]) {
+   Host overrides apply unless isolate-theme is set. */
+${palette('[theme="violet"]')} {
   ${cv}-accent: #7c3aed;
   ${cv}-accent-dark: #5b21b6;
   ${cv}-accent-soft: rgba(124, 58, 237, 0.12);
@@ -100,7 +113,7 @@ function buildShadowStyles(prefix: string): string {
   ${cv}-line-strong: rgba(76, 29, 149, 0.24);
 }
 
-:host([theme="emerald"]) {
+${palette('[theme="emerald"]')} {
   ${cv}-accent: #059669;
   ${cv}-accent-dark: #065f46;
   ${cv}-accent-soft: rgba(5, 150, 105, 0.12);
@@ -109,7 +122,7 @@ function buildShadowStyles(prefix: string): string {
   ${cv}-line-strong: rgba(6, 78, 59, 0.24);
 }
 
-:host([theme="orange"]) {
+${palette('[theme="orange"]')} {
   ${cv}-accent: #ea580c;
   ${cv}-accent-dark: #9a3412;
   ${cv}-accent-soft: rgba(234, 88, 12, 0.12);
@@ -118,7 +131,7 @@ function buildShadowStyles(prefix: string): string {
   ${cv}-line-strong: rgba(124, 45, 18, 0.24);
 }
 
-:host([theme="rose"]) {
+${palette('[theme="rose"]')} {
   ${cv}-accent: #e11d48;
   ${cv}-accent-dark: #9f1239;
   ${cv}-accent-soft: rgba(225, 29, 72, 0.12);
@@ -141,8 +154,8 @@ function buildShadowStyles(prefix: string): string {
    outer line-height of 3 turned the launcher's 20.4px into 40.8px.
 
    Re-pin typography on the top-level children, where no document rule can
-   reach. Custom properties are deliberately left alone: the --pm-* overrides
-   are the public theming API. Declared before the component rules so a
+   reach. Host color overrides are opt-out via isolate-theme.
+   Declared before the component rules so a
    specific rule of equal specificity still wins. */
 :host > * {
   font-family: system-ui, -apple-system, "Segoe UI", "PingFang SC", "Noto Sans SC", sans-serif;
@@ -1155,15 +1168,14 @@ function buildShadowStyles(prefix: string): string {
 .${prefix}-highlight {
   position: fixed;
   border: 2px solid var(${cv}-accent);
-  /* Keep the target legible while restoring the translucent theme tint that
-     makes the full annotation area easier to recognize than an outline alone. */
-  background: var(${cv}-accent-soft);
+  /* The picker owns the alpha. Invalid colors and engines without color-mix
+     leave the frame transparent. Both hover and selection use this fill. */
+  background-color: color-mix(in srgb, var(${cv}-highlight-color, var(${cv}-accent)) 12%, transparent);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.85) inset,
     0 0 0 2px color-mix(in srgb, var(${cv}-accent) 14%, transparent);
 }
 
 .${prefix}-highlight.is-selected {
-  background: var(${cv}-accent-soft);
   box-shadow:
     0 0 0 1px rgba(255, 255, 255, 0.85) inset,
     0 0 0 4px color-mix(in srgb, var(${cv}-accent) 18%, transparent);

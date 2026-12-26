@@ -6,7 +6,7 @@ PatchMark captures UI feedback; it does not turn feedback into an autonomous com
 
 Annotate an element, then use the list drag handle to order work. Reorder is persisted only when the store implements `reorder(ids, { pagePath })`; if that server mutation fails, the UI rolls back to the confirmed order.
 
-The picker highlight is outline-only, so it does not obscure the element. Hover labels measure their real size, avoid the target and pointer from all four sides, and collapse to a name/size marker on a cramped viewport.
+The picker uses an outline and a light [theme tint](/guide/theming#picker-fill) to keep the target readable. Hover labels measure their real size, avoid the target and pointer from all four sides, and collapse to a name/size marker on a cramped viewport.
 
 ## Copy evidence safely
 
