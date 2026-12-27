@@ -1003,8 +1003,8 @@ code {
         <p>Agents that speak MCP pull open annotations and mark them resolved themselves. The feedback loop closes with zero copy-pasting.</p>
         <div class="mini-code">"patch-mark": {
   "command": "npx",
-  "args": ["-y", "patch-mark-mcp",
-           "--endpoint", "/api/annotations"]
+  "args": ["-y", "-p", "patch-mark", "patch-mark-mcp",
+           "--endpoint", "http://localhost:3000/api/annotations"]
 }</div>
       </div>
       <div class="feature f-sm">
@@ -1068,7 +1068,7 @@ code {
 &lt;<span class="tok-k">script</span> <span class="tok-h">type</span>=<span class="tok-s">"module"</span> <span class="tok-h">src</span>=<span class="tok-s">"https://unpkg.com/patch-mark"</span>&gt;&lt;/<span class="tok-k">script</span>&gt;
 
 <span class="tok-c">&lt;!-- 2. Drop it anywhere on the page --&gt;</span>
-&lt;<span class="tok-k">patch-mark</span>&gt;&lt;/<span class="tok-k">patch-mark</span>&gt;</pre>
+&lt;<span class="tok-k">patch-mark</span> <span class="tok-h">visible</span>&gt;&lt;/<span class="tok-k">patch-mark</span>&gt;</pre>
     </div>
   </div>
 </section>
@@ -1128,6 +1128,8 @@ code {
       properties: 'Props',
       propertiesHint: 'Edit values to give the agent exact instructions',
       dragLabel: 'Drag to reorder',
+      colorLabel: 'Color',
+      fontLabel: 'Font',
     };
     tool.close(); // re-render the launcher with the new labels
   });
@@ -1200,7 +1202,7 @@ code {
     script.onerror = () => finish(false);
     window[key] = true;
     try {
-      script.src = 'https://cdn.jsdelivr.net/gh/LKRCharon/patch-mark@5e12989758dc61366a41341243e0d734e50daafc/dist/patch-mark.js';
+      script.src = 'https://cdn.jsdelivr.net/gh/LKRCharon/patch-mark@deda5b2c6270f08c6446b38ad7af8b457e86a7cd/dist/patch-mark.js';
       document.head.append(script);
     } catch {
       finish(false);

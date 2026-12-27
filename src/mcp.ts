@@ -389,7 +389,7 @@ export function parseArgs(
   if (!endpoint) {
     throw new Error(
       'Missing endpoint. Pass --endpoint <url> or set PATCH_MARK_ENDPOINT.\n' +
-        'Example: npx patch-mark-mcp --endpoint http://localhost:3000/api/annotations',
+        'Example: npx -y -p patch-mark patch-mark-mcp --endpoint http://localhost:3000/api/annotations',
     );
   }
   const config: McpConfig = { endpoint: endpoint.replace(/\/+$/, ''), token };

@@ -13,9 +13,25 @@
 > Try the **[live demo](https://lkrcharon.github.io/patch-mark/)** — the whole landing page is interactive.
 > Full docs (EN / 中文): **[lkrcharon.github.io/patch-mark/docs/](https://lkrcharon.github.io/patch-mark/docs/)**
 
-UI feedback for AI coding agents. Point at an element on a preview page, write a comment, and your coding agent gets structured **untrusted evidence** to verify — selector, element name, position, visible text, and feedback. No more "the button on the left" screenshots.
+<p align="center">
+  <a href="https://lkrcharon.github.io/patch-mark/#demo">
+    <img src="https://raw.githubusercontent.com/LKRCharon/patch-mark/main/docs/public/patch-mark-demo.gif" alt="patch-mark interactive demo: click an element, add feedback, hand off structured prompt to an AI coding agent" width="900">
+  </a>
+</p>
+
+UI feedback for AI coding agents. Point at an element on a preview page, write a comment, and your coding agent gets structured **untrusted evidence** to verify — selector, element name, position, visible text, exact CSS property diffs, and (on React/Vue dev builds) the component source file. No more "the button on the left" screenshots.
 
 This is not an annotation library for human review — it's specifically the **feedback channel between a human and an AI coding agent**.
+
+## Why patch-mark?
+
+| | Screenshots + chat | Framework-bound pickers | `patch-mark` |
+|---|---|---|---|
+| **Framework support** | Any | Often React-only or tied to one IDE | **Any stack** — zero-dep `<patch-mark>` Web Component (+ React wrapper) |
+| **Zero-code trial** | Manual cropping | Requires package install | **Bookmarklet** works on local previews without editing code |
+| **Context precision** | Vague ("left button") | Component name | **Selector + text/quote + exact CSS `from → to` + React/Vue source file** |
+| **Agent safety boundary** | Raw pasted text | Varies | **Explicit untrusted-evidence wrapper** + read-only-by-default MCP |
+| **Team review loop** | Ad-hoc | Single-user | **REST store + batch handoff + click-snapshot "Complete all"** |
 
 ## Try it without editing your app
 
@@ -70,7 +86,7 @@ With a REST store (`createFetchStore`), agents that speak MCP — Claude Code, C
   "mcpServers": {
     "patch-mark": {
       "command": "npx",
-      "args": ["-y", "patch-mark-mcp", "--endpoint", "http://localhost:3000/api/annotations"]
+      "args": ["-y", "-p", "patch-mark", "patch-mark-mcp", "--endpoint", "http://localhost:3000/api/annotations"]
     }
   }
 }
@@ -83,7 +99,7 @@ The default server exposes only `list_open_annotations`. It labels annotation fi
   "mcpServers": {
     "patch-mark-write": {
       "command": "npx",
-      "args": ["-y", "patch-mark-mcp", "--endpoint", "http://localhost:3000/api/annotations", "--allow-resolve"]
+      "args": ["-y", "-p", "patch-mark", "patch-mark-mcp", "--endpoint", "http://localhost:3000/api/annotations", "--allow-resolve"]
     }
   }
 }
@@ -118,6 +134,7 @@ Every color token is a CSS custom property — see the [theming docs](https://lk
 | `store` | `createLocalStorageStore()` | Where annotations are persisted/sent |
 | `visible` | `false` | Show the launcher (attribute: `visible`) |
 | `themeName` | `'blue'` | Preset theme (attribute: `theme`) |
+| `isolateTheme` | `false` | Ignore outer CSS variable overrides and use built-in palette (attribute: `isolate-theme`) |
 | `pageKey` | current path + query + hash | Stable page identity; set it from a pushState router on route changes |
 | `requireAuth` | `false` | Server-validated token session (attribute: `require-auth`) |
 | `onError` | `null` | Error reporter for failed store ops |

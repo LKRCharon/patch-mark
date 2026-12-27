@@ -4,18 +4,26 @@ All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.3.0] - 2026-12-27
 
 ### Added
 
+- Desktop preview bookmarklet (`#bookmarklet`) to try `patch-mark` on any
+  trusted HTTP(S) preview without modifying app code or configuring a backend.
 - Opt into built-in colors with `isolate-theme` or the `isolateTheme` property
   (also available in React). Removing it restores host color overrides.
+- Interactive workflow demo GIF in the README and refreshed social preview card.
 
 ### Fixed
 
 - Solid control backgrounds no longer obscure picker targets. Hover and
   selection use a 12% tint of the accent or `--pm-highlight-color`. For an
   outline only, migrate `accentSoft: 'transparent'` to `highlightColor: 'transparent'`.
+- Fixed `npx` MCP invocation across the README, EN/ZH docs, landing page, and
+  CLI error message to use `npx -y -p patch-mark patch-mark-mcp`, avoiding an
+  npm 404 when `patch-mark` is not installed in the current directory.
+- Added the `visible` attribute to the landing page HTML install snippet so
+  copy-pasting the snippet shows the launcher immediately.
 
 ## [1.2.1] - 2026-08-19
 

@@ -1,7 +1,7 @@
 /**
  * Executable entry for the patch-mark MCP server (built to dist/mcp.js, run
- * via `npx patch-mark-mcp`). Kept separate from mcp.ts so the protocol logic
- * stays importable without side effects.
+ * via `npx -y -p patch-mark patch-mark-mcp`). Kept separate from mcp.ts so the
+ * protocol logic stays importable without side effects.
  */
 import { parseArgs, startStdioServer } from './mcp.js';
 

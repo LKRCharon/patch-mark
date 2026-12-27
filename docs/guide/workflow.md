@@ -40,7 +40,7 @@ The bundled MCP server is read-only by default:
   "mcpServers": {
     "patch-mark": {
       "command": "npx",
-      "args": ["-y", "patch-mark-mcp", "--endpoint", "http://localhost:3000/api/annotations"]
+      "args": ["-y", "-p", "patch-mark", "patch-mark-mcp", "--endpoint", "http://localhost:3000/api/annotations"]
     }
   }
 }

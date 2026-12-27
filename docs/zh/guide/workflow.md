@@ -40,7 +40,7 @@ REST store 用 `GET {endpoint}?page=<page-key>` 获取 open 项。`PATCH {endpoi
   "mcpServers": {
     "patch-mark": {
       "command": "npx",
-      "args": ["-y", "patch-mark-mcp", "--endpoint", "http://localhost:3000/api/annotations"]
+      "args": ["-y", "-p", "patch-mark", "patch-mark-mcp", "--endpoint", "http://localhost:3000/api/annotations"]
     }
   }
 }
