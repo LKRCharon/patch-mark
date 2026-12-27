@@ -4,6 +4,19 @@ All notable changes to this project are documented here. The format is based
 on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- Opt into built-in colors with `isolate-theme` or the `isolateTheme` property
+  (also available in React). Removing it restores host color overrides.
+
+### Fixed
+
+- Solid control backgrounds no longer obscure picker targets. Hover and
+  selection use a 12% tint of the accent or `--pm-highlight-color`. For an
+  outline only, migrate `accentSoft: 'transparent'` to `highlightColor: 'transparent'`.
+
 ## [1.2.1] - 2026-08-19
 
 ### Fixed

@@ -133,7 +133,10 @@ export type AnnotationLabels = {
 export type AnnotationTheme = {
   accent?: string;
   accentDark?: string;
+  /** Soft backgrounds and focus rings in the controls. */
   accentSoft?: string;
+  /** Picker fill color before the 12% tint. Use 'transparent' for outline only. */
+  highlightColor?: string;
 };
 
 /** Built-in preset themes (see the theme attribute / themeName property). */

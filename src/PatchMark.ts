@@ -4,7 +4,7 @@ import { createLocalStorageStore } from './stores/localStorage.js';
 import { defaultLabels } from './labels.js';
 import { formatAnnotationAsPrompt, formatAnnotationsAsPrompt, formatHandoffPrompt } from './prompt.js';
 import { shadowStyles, globalStyles } from './styles.js';
-import { CLASS_PREFIX, CSS_VAR_PREFIX, ELEMENT_TAG, GLOBAL_STYLE_ATTR, PICKER_ACTIVE_CLASS, POSITION_ATTR, REQUIRE_AUTH_ATTR, THEME_ATTR, UI_ATTR, VISIBLE_ATTR } from './identity.js';
+import { CLASS_PREFIX, CSS_VAR_PREFIX, ELEMENT_TAG, GLOBAL_STYLE_ATTR, ISOLATE_THEME_ATTR, PICKER_ACTIVE_CLASS, POSITION_ATTR, REQUIRE_AUTH_ATTR, THEME_ATTR, UI_ATTR, VISIBLE_ATTR } from './identity.js';
 import { clearAuthToken, getAuthToken, setAuthToken } from './auth.js';
 import { parseAnnotation, parseAnnotations, parseCreateAnnotation } from './schema.js';
 
@@ -258,6 +258,15 @@ export class PatchMark extends BaseHTMLElement {
     else this.removeAttribute(THEME_ATTR);
   }
 
+  /** Use a built-in palette inside the shadow tree, ignoring host color overrides. */
+  get isolateTheme(): boolean {
+    return this.hasAttribute(ISOLATE_THEME_ATTR);
+  }
+
+  set isolateTheme(value: boolean) {
+    this.toggleAttribute(ISOLATE_THEME_ATTR, value);
+  }
+
   // Internal state
   private mode: ToolMode = 'closed';
   private hoveredTarget: PickerTarget | null = null;
@@ -422,6 +431,7 @@ export class PatchMark extends BaseHTMLElement {
     set(`${CSS_VAR_PREFIX}-accent`, this._theme.accent);
     set(`${CSS_VAR_PREFIX}-accent-dark`, this._theme.accentDark);
     set(`${CSS_VAR_PREFIX}-accent-soft`, this._theme.accentSoft);
+    set(`${CSS_VAR_PREFIX}-highlight-color`, this._theme.highlightColor);
   }
 
   private updateVisibility(): void {

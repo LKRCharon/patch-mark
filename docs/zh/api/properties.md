@@ -8,6 +8,7 @@
 | `pageKey` | `string \| null` | pathname + query + hash | 稳定页面身份；前进/后退和 hash 路由会自动刷新，pushState 路由需在路由变化时设置它 |
 | `themeName` | `string` | `'blue'` | 预设主题名（属性：`theme`） |
 | `theme` | `AnnotationTheme` | `{}` | 细粒度强调色覆盖，叠加在预设之上 |
+| `isolateTheme` | `boolean` | `false` | 只用内置预设，忽略宿主元素上的颜色覆盖（属性 `isolate-theme`） |
 | `visible` | `boolean` | `false` | 启动按钮是否显示（属性：`visible`） |
 | `requireAuth` | `boolean` | `false` | 要求服务端验证的 token 会话（属性：`require-auth`） |
 | `position` | `string` | `'right-center'` | 启动按钮/面板停靠位置：right-center / right-top / right-bottom / left-center / left-top / left-bottom（属性：`position`） |

@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { PatchMark } from '../src/PatchMark.js';
 import { defaultLabels } from '../src/labels.js';
+import { THEME_NAMES } from '../src/identity.js';
 import { shadowStyles } from '../src/styles.js';
 import type { Annotation, ElementTarget, PropertyChange, ToolMode } from '../src/types.js';
 
@@ -328,15 +329,39 @@ test('resolved annotation status icon has an explicit compact size', () => {
   );
 });
 
-test('hovered and selected targets retain the translucent accent fill', () => {
-  assert.match(
-    shadowStyles,
-    /\.pm-highlight\s*\{[\s\S]*?background:\s*var\(--pm-accent-soft\);/,
-  );
-  assert.match(
-    shadowStyles,
-    /\.pm-highlight\.is-selected\s*\{\s*background:\s*var\(--pm-accent-soft\);/,
-  );
+test('hover and selection share a bounded tint independent of control backgrounds', () => {
+  const frame = shadowStyles.match(/\.pm-highlight\s*\{([^}]+)\}/)?.[1] ?? '';
+  const selected = shadowStyles.match(/\.pm-highlight\.is-selected\s*\{([^}]+)\}/)?.[1] ?? '';
+  assert.ok(frame.includes('background-color: color-mix(in srgb, var(--pm-highlight-color, var(--pm-accent)) 12%, transparent)'));
+  assert.doesNotMatch(frame, /--pm-accent-soft|background:/);
+  assert.match(selected, /box-shadow:/);
+  assert.doesNotMatch(selected, /background/);
+});
+
+test('isolated colors are specified inside the shadow tree for every preset', () => {
+  assert.ok(shadowStyles.includes(':host, :host([isolate-theme]) > * {'));
+  for (const name of THEME_NAMES.filter(name => name !== 'blue')) {
+    const preset = `[theme="${name}"]`;
+    assert.ok(shadowStyles.includes(`:host(${preset}), :host([isolate-theme]${preset}) > * {`));
+  }
+  assert.match(shadowStyles, /:host\(\[isolate-theme\]\) > \*\s*\{[^}]*--pm-highlight-color: initial;/);
+});
+
+test('changing the theme clears stale picker colors independently of controls', () => {
+  const tool = new PatchMark();
+  const colors = new Map<string, string>();
+  Object.defineProperties(tool, {
+    shadow: { value: {} },
+    style: { value: {
+      setProperty: (key: string, value: string) => colors.set(key, value),
+      removeProperty: (key: string) => colors.delete(key),
+    } },
+  });
+  tool.theme = { accentSoft: 'red', highlightColor: 'transparent' };
+  assert.equal(colors.get('--pm-highlight-color'), 'transparent');
+  tool.theme = { accentSoft: 'blue' };
+  assert.equal(colors.get('--pm-accent-soft'), 'blue');
+  assert.equal(colors.has('--pm-highlight-color'), false);
 });
 
 test('launcher collapse control is a native sibling button', () => {
